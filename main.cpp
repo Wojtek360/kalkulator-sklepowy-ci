@@ -223,7 +223,6 @@ void uruchomMenu() {
 }  // namespace
 
 int main() {
-	int nieuzywana = 0;
     try {
         uruchomMenu();
     } catch (const KoniecDanych&) {
