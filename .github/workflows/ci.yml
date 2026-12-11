@@ -1,3 +1,4 @@
+
 name: CI kalkulatora sklepowego
 
 on:
@@ -24,3 +25,70 @@ jobs:
         run: >-
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion
           -Werror kalkulator.cpp main.cpp -o kalkulator_sklepowy.exe
+
+  analiza_statyczna:
+    needs: kompilacja
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v5
+
+      - name: Analiza statyczna cppcheck
+        run: >-
+          cppcheck --enable=warning,style,performance,portability
+          --error-exitcode=1 --inline-suppr kalkulator.cpp main.cpp
+
+  testy_jednostkowe:
+    needs: analiza_statyczna
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v5
+
+      - name: Kompilacja testow z pomiarem pokrycia
+        run: g++ -std=c++17 --coverage testy.cpp kalkulator.cpp -o testy.exe
+
+      - name: Testy jednostkowe
+        run: .\testy.exe
+
+      - name: Katalog raportu pokrycia
+        run: if not exist pokrycie mkdir pokrycie
+
+      - name: Pokrycie kodu
+        run: >-
+          python -m gcovr --filter kalkulator.cpp --exclude-throw-branches
+          --exclude-unreachable-branches --print-summary --html-details
+          pokrycie\pokrycie.html --fail-under-line 100 --fail-under-branch 90
+
+      - name: Raport pokrycia
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: raport-pokrycia
+          path: pokrycie/
+          retention-days: 7
+
+  testy_systemowe:
+    needs: testy_jednostkowe
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v5
+
+      - name: Kompilacja programu
+        run: >-
+          g++ -std=c++17 -O2 -static kalkulator.cpp main.cpp -o
+          kalkulator_sklepowy.exe
+
+      - name: Testy systemowe
+        run: call testy_systemowe\testy_systemowe.bat
+
+      - name: Program
+        uses: actions/upload-artifact@v6
+        with:
+          name: kalkulator-sklepowy
+          path: kalkulator_sklepowy.exe
+          retention-days: 7
