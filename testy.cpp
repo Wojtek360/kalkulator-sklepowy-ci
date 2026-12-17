@@ -215,3 +215,10 @@ TEST_CASE("UC-7: zapis raportu dnia") {
     std::remove(nazwa.c_str());
     CHECK_FALSE(zapiszRaport("brak_katalogu/raport.txt", "2026-10-14", {0, 0, 0}));
 }
+
+
+TEST_CASE("Obliczanie reszty dla klienta") {
+    CHECK(obliczReszte(10000, 7500) == 2500);
+    CHECK(obliczReszte(7500, 7500) == 0);
+    CHECK(obliczReszte(5000, 7500) == -1);
+}
