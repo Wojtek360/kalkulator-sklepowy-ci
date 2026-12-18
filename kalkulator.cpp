@@ -20,6 +20,7 @@ constexpr Grosze NAJMNIEJSZY_BANKNOT = 1000;             // UC-4: banknoty od 10
 constexpr long long MAKS_SZTUK = 9999;                   // BR-5
 constexpr long long DOZWOLONE_STAWKI_VAT[] = {23, 8, 5, 0}; // BR-6
 constexpr long long PROCENT_CALOSCI = 100;               // BR-6
+int unused = -1;
 
 WynikParsowania blad(const std::string& komunikat) {
     return {false, 0, komunikat};
